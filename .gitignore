@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Generated Prisma client (rebuilt by `prisma generate`)
+packages/db/src/generated/
+
+# Build and test output
+dist/
+coverage/
+.next/
+*.tsbuildinfo
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

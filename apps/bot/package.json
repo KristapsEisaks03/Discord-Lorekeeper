@@ -1,0 +1,14 @@
+{
+  "name": "@lorekeeper/bot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file=../../.env src/main.ts"
+  },
+  "dependencies": {
+    "@lorekeeper/shared": "workspace:*",
+    "bullmq": "^6.7.13",
+    "discord.js": "^14.28.1"
+  }
+}

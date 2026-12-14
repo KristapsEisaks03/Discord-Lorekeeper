@@ -1,0 +1,42 @@
+# Local dev: only Postgres and Redis run in Docker.
+#   Start: docker compose up -d      Stop: docker compose down
+# The bot, API and worker run from a terminal with Node (pnpm dev:bot / dev:worker / dev:api).
+# The AI model server (e.g. Ollama) is not part of the app: point AI_BASE_URL and
+# EMBED_BASE_URL in .env at a host and port you provide.
+# Migrations are NOT run here; run them by hand (see docs/SETUP_PLAN.md).
+
+# Fixed project name, so containers and volumes are called lorekeeper-* whatever the folder is called.
+name: lorekeeper
+
+services:
+  postgres:
+    # Postgres 18 with the pgvector extension installed (a migration enables it).
+    image: pgvector/pgvector:1.0.0-pg18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Postgres 18 images keep data under /var/lib/postgresql/<version>/, so mount the parent.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    # BullMQ needs keys never to be evicted; appendonly keeps queued jobs across restarts.
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+
+
+volumes:
+  postgres-data:
+  redis-data:

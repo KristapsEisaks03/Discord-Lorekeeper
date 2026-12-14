@@ -1,0 +1,15 @@
+// Lorekeeper database schema.
+// Models are added one reviewed migration at a time; see docs/SETUP_PLAN.md ("DB migrations").
+// The connection URL lives in ../prisma.config.ts (Prisma 7), not here.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  // Generated imports end in .ts so Node can run them directly (type stripping).
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
